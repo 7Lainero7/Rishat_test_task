@@ -1,0 +1,26 @@
+[tool.black]
+line-length = 88
+target-version = ['py311']
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 88
+multi_line_output = 3
+include_trailing_comma = true
+
+[tool.ruff]
+line-length = 88
+select = ["E", "F", "I", "B", "UP", "C90"]
+ignore = ["E501"]  # line too long
+exclude = ["migrations", "settings.py"]
+target-version = "py311"
+fix = true
