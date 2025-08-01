@@ -84,4 +84,20 @@ def item_page(request, item_id):
     except Item.DoesNotExist as err:
         raise Http404("Item not found") from err
 
-    return render(request, "item_page.html", {"item": item})
+    return render(request, "item_page.html", {
+        "item": item,
+        "stripe_public_key": settings.STRIPE_PUBLISHABLE_KEY,
+    })
+
+
+@require_GET
+def order_page(request, order_id):
+    try:
+        order = Order.objects.get(id=order_id)
+    except Order.DoesNotExist as err:
+        raise Http404("Order not found") from err
+
+    return render(request, "order_page.html", {
+        "order": order,
+        "stripe_public_key": settings.STRIPE_PUBLISHABLE_KEY,
+    })

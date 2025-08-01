@@ -34,7 +34,7 @@ class Item(BaseModel):
             raise ValidationError("Minimum price for EUR is €0.50")
 
     def __str__(self):
-        return f"{self.name} ({self.get_currency_display()})"
+        return f"{self.name} ({self.price} {self.currency.upper()})"
 
 
 class Discount(BaseModel):
@@ -72,7 +72,7 @@ class Tax(BaseModel):
 
 
 class Order(BaseModel):
-    items = models.ManyToManyField(Item)
+    items = models.ManyToManyField(Item, through="OrderItem")
     discount = models.ForeignKey(
         Discount,
         on_delete=models.SET_NULL,
@@ -87,27 +87,28 @@ class Order(BaseModel):
     stripe_client_secret = models.CharField(max_length=255, blank=True)
 
     def clean(self):
-        currencies = {item.currency for item in self.items.all()}
-        if len(currencies) > 1:
-            raise ValidationError("All items in order must have the same currency")
+        if not self.pk:
+            return
 
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
+        currencies = {oi.item.currency for oi in self.order_items.all()}
+        if len(currencies) > 1:
+            raise ValidationError("All items in the order must have the same currency.")
 
     def total_amount_without_taxes(self):
-        return sum(item.price for item in self.items.all())
+        if not self.pk:
+            return Decimal("0.00")
+        return sum(oi.line_total() for oi in self.order_items.all())
 
     def discount_amount(self):
         if not self.discount:
             return Decimal("0")
-        return self.total_amount_without_taxes() * (self.discount.percentage / 100)
+        return self.total_amount_without_taxes() * (self.discount.percentage / Decimal("100"))
 
     def tax_amount(self):
         if not self.tax:
             return Decimal("0")
         taxable_amount = self.total_amount_without_taxes() - self.discount_amount()
-        return taxable_amount * (self.tax.percentage / 100)
+        return taxable_amount * (self.tax.percentage / Decimal("100"))
 
     def total_amount(self):
         total = self.total_amount_without_taxes()
@@ -116,9 +117,22 @@ class Order(BaseModel):
         return round(total, 2)
 
     def currency(self):
-        if not self.items.exists():
-            return "usd"
-        return self.items.first().currency
+        if not self.pk:
+            return "unknown"
+        currencies = {oi.item.currency for oi in self.order_items.all()}
+        return currencies.pop() if currencies else "unknown"
 
     def __str__(self):
         return f"Order #{self.id} - {self.total_amount()} {self.currency().upper()}"
+    
+class OrderItem(BaseModel):
+    order = models.ForeignKey("Order", on_delete=models.CASCADE, related_name="order_items")
+    item = models.ForeignKey("Item", on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+
+    def line_total(self):
+        return self.item.price * self.quantity
+
+    def __str__(self):
+        return f"{self.quantity} × {self.item.name} (Order #{self.order.id})"
+

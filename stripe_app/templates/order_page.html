@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order #{{ order.id }}</title>
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <h1>Order #{{ order.id }}</h1>
+    <ul>
+        {% for item in order.items.all %}
+            <li>{{ item.name }} — {{ item.price }} {{ item.currency|upper }}</li>
+        {% endfor %}
+    </ul>
+    <p>Total: {{ order.total_amount }} {{ order.currency|upper }}</p>
+    <button id="buy-button">Buy Order</button>
+
+    <script>
+        const stripe = Stripe("{{ stripe_public_key }}");
+
+        document.getElementById("buy-button").addEventListener("click", async () => {
+            const response = await fetch(`/buy/order/{{ order.id }}`);
+            const data = await response.json();
+
+            const result = await stripe.confirmCardPayment(data.client_secret, {
+                payment_method: {
+                    card: {
+                        // Stripe Elements можно вставить сюда
+                    },
+                },
+            });
+
+            if (result.error) {
+                alert(result.error.message);
+            } else {
+                if (result.paymentIntent.status === "succeeded") {
+                    alert("Order paid successfully!");
+                }
+            }
+        });
+    </script>
+</body>
+</html>
