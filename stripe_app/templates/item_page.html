@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ item.name }}</title>
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <h1>{{ item.name }}</h1>
+    <p>{{ item.description }}</p>
+    <p>Price: {{ item.price }} {{ item.currency|upper }}</p>
+    <button id="buy-button">Buy</button>
+
+    <script>
+        const stripe = Stripe("{{ STRIPE_PUBLIC_API_KEY }}");
+
+        document.getElementById("buy-button").addEventListener("click", async () => {
+            const response = await fetch(`/buy-order/{{ item.id }}`);
+            const data = await response.json();
+
+            const result = await stripe.confirmCardPayment(data.client_secret, {
+                payment_method: {
+                    card: {
+                        // Здесь можно вставить Stripe Elements
+                    },
+                },
+            });
+
+            if (result.error) {
+                alert(result.error.message);
+            } else {
+                if (result.paymentIntent.status === "succeeded") {
+                    alert("Payment successful!");
+                }
+            }
+        });
+    </script>
+</body>
+</html>

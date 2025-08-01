@@ -1,0 +1,51 @@
+[
+  {
+    "model": "stripe_app.item",
+    "pk": 1,
+    "fields": {
+      "name": "Premium Coffee",
+      "description": "Freshly roasted beans",
+      "price": "4.99",
+      "currency": "usd"
+    }
+  },
+  {
+    "model": "stripe_app.item",
+    "pk": 2,
+    "fields": {
+      "name": "Organic Tea",
+      "description": "Green tea leaves",
+      "price": "3.50",
+      "currency": "eur"
+    }
+  },
+  {
+    "model": "stripe_app.discount",
+    "pk": 1,
+    "fields": {
+      "name": "Summer Sale",
+      "percentage": "10.00",
+      "stripe_coupon_id": ""
+    }
+  },
+  {
+    "model": "stripe_app.tax",
+    "pk": 1,
+    "fields": {
+      "name": "VAT",
+      "percentage": "20.00",
+      "stripe_tax_id": "",
+      "tax_type": "vat",
+      "inclusive": false
+    }
+  },
+  {
+    "model": "stripe_app.order",
+    "pk": 1,
+    "fields": {
+      "discount": 1,
+      "tax": 1,
+      "items": [1]
+    }
+  }
+]
