@@ -15,12 +15,8 @@ from pathlib import Path
 
 load_dotenv(find_dotenv())
 
-STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
-STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY")
-STRIPE_KEYS = {
-    "usd": os.getenv("STRIPE_SECRET_KEY_USD"),
-    "eur": os.getenv("STRIPE_SECRET_KEY_EUR"),
-}
+STRIPE_API_KEY = os.getenv("STRIPE_SECRET_KEY")
+STRIPE_PUBLIC_API_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY")
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
